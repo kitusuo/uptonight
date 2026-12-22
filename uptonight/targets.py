@@ -181,8 +181,11 @@ class Targets:
                 1.98,
             ]
         )
-        # We need to add Polaris here as well to have the same number of objects as in the input_targets table
-        fixed_targets.append(FixedTarget.from_name("Polaris"))
+        # We need to add Polaris here as well to have the same number of objects as in the input_targets table.
+        # Built from the row's coordinates like every other target: an online name lookup (Sesame) here made
+        # the whole run fail whenever its servers timed out.
+        polaris = SkyCoord("02 31 49 +89 15 51", unit=(u.hourangle, u.deg))
+        fixed_targets.append(FixedTarget(coord=polaris, name="Polaris"))
 
         return input_targets, fixed_targets
 

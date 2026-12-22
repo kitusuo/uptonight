@@ -17,6 +17,7 @@ matplotlib.use("Agg")
 import pytest  # noqa: E402  (must follow matplotlib.use)
 from astropy import units as u  # noqa: E402
 from astropy.coordinates import EarthLocation, SkyCoord  # noqa: E402
+from astropy.coordinates.name_resolve import NameResolveError  # noqa: E402
 from astropy.utils import iers  # noqa: E402
 from astroplan import FixedTarget, Observer  # noqa: E402
 from pytz import timezone  # noqa: E402
@@ -79,14 +80,18 @@ class FakeMQTTClient:
 
 
 @pytest.fixture(autouse=True)
-def _offline_polaris(monkeypatch):
-    """Avoid the SIMBAD name lookup in Targets (``FixedTarget.from_name('Polaris')``).
+def _no_name_resolution(monkeypatch):
+    """Fail any online name lookup (``FixedTarget.from_name``) the way an outage does.
 
-    Keeps the suite offline and deterministic; the resolved coordinates are
-    fixed catalogue values anyway.
+    Every target, Polaris included, carries its coordinates in the target table, so
+    nothing should need Sesame; when its servers time out, a lookup kills the whole run.
+    Raising here keeps the suite offline and turns any new lookup into a test failure.
     """
-    polaris = FixedTarget(coord=SkyCoord("02h31m49s", "+89d15m51s"), name="Polaris")
-    monkeypatch.setattr(FixedTarget, "from_name", staticmethod(lambda name: polaris))
+
+    def _resolve(*args, **kwargs):
+        raise NameResolveError("name resolution is disabled in tests")
+
+    monkeypatch.setattr(FixedTarget, "from_name", staticmethod(_resolve))
 
 
 @pytest.fixture

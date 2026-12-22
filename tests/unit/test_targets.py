@@ -53,6 +53,16 @@ def test_polaris_is_always_appended(target_list_path):
     assert "Polaris" in list(targets.input_targets()["name"])
 
 
+def test_polaris_comes_from_its_table_coordinates_not_a_name_lookup(target_list_path):
+    targets = Targets(target_list=target_list_path)
+
+    polaris = [t for t in targets.fixed_targets() if t.name == "Polaris"]
+    assert len(polaris) == 1
+    coord = polaris[0].coord
+    assert coord.ra.hms[:2] == (2.0, 31.0) and round(coord.ra.hms[2]) == 49
+    assert round(coord.dec.deg, 4) == round(89 + 15 / 60 + 51 / 3600, 4)
+
+
 def test_custom_targets_are_appended(target_list_path):
     custom = [
         {
