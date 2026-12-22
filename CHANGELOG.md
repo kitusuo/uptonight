@@ -19,6 +19,13 @@
 
 ### Fixed
 
+- **targets.py** — Polaris was resolved online on every run (`FixedTarget.from_name`, a Sesame
+  query), so a Sesame timeout aborted the whole calculation. It is now built from the
+  coordinates already in its table row, like every other target. The test suite now fails
+  any name lookup instead of answering it.
+- **comets.py** — A placeholder line in the MPC comet file (no designation, `****` for the
+  perihelion year) turned the whole year column into text, and `comet_orbit` then failed for
+  every comet. `drop_malformed_comets` skips such rows (logged) and restores the numeric year.
 - **comets.py** — `_compute_visual_magnitude` had two errors in the standard comet magnitude
   formula (`T = g + 5·log10(Δ) + k·log10(r)`): the geocentric (Δ) and heliocentric (r)
   distances were swapped, and `magnitude_k` was multiplied by an extra 2.5. Because the

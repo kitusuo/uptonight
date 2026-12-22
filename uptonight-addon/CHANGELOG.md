@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.3
+
+- Fix runs failing when the astronomical name-lookup service (Sesame) is slow
+  or down: Polaris was looked up online on every run although its coordinates
+  are built in. It now uses them, so a run needs no name lookup at all.
+- Fix runs failing on a malformed line in the Minor Planet Center comet file
+  (a placeholder row with no name and no year): such rows are now skipped.
+
 ## 2.8.2
 
 - Update dependencies: astropy 8.0.2, numpy 2.5.4, matplotlib 3.11.2,
