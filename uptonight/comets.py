@@ -25,6 +25,24 @@ _LOGGER = logging.getLogger(__name__)
 # The position of this comet is calculated from orbital elements published by the Minor Planet Center (MPC).
 
 
+
+def drop_malformed_comets(comets):
+    """Drop rows the orbit computation cannot use, and restore the numeric year column.
+
+    The MPC file has carried a placeholder line with no designation and ``****`` for the
+    perihelion year. One such row makes the whole year column text, and skyfield's
+    ``comet_orbit`` then fails for every comet, aborting the run.
+    """
+    year = pd.to_numeric(comets["perihelion_year"], errors="coerce")
+    keep = comets["designation"].notna() & year.notna()
+    dropped = int((~keep).sum())
+    if dropped:
+        _LOGGER.warning(f"Skipping {dropped} malformed row(s) in the MPC comet file")
+    comets = comets[keep].copy()
+    comets["perihelion_year"] = year[keep].astype(int)
+    return comets
+
+
 class UpTonightComets:
     """UpTonight Comets"""
 
@@ -53,7 +71,7 @@ class UpTonightComets:
 
         # Load comet data
         with load.open(mpc.COMET_URL) as f:
-            self._comets_data = mpc.load_comets_dataframe(f)
+            self._comets_data = drop_malformed_comets(mpc.load_comets_dataframe(f))
 
         # Load Skyfield data
         _sf_load = Loader("./skyfield-data")
